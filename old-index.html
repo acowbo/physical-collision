@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小球物理碰撞效果</title>
+    <style>
+        canvas {
+            border: 1px solid #000;
+            display: block;
+            margin: 0 auto;
+            margin-top: 50px;
+            background-color: #f0f0f0;
+        }
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <h1>多个小球重力下落与碰撞反弹</h1>
+    <canvas id="canvas" width="800" height="600"></canvas>
+
+    <script>
+        // 获取canvas元素
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // 小球类
+        class Ball {
+            constructor(x, y, radius, color) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.color = color;
+                this.vx = Math.random() * 4 - 2; // 随机水平速度
+                this.vy = Math.random() * 4 - 2; // 随机垂直速度
+                this.gravity = 0.2; // 重力加速度
+                this.bounce = -0.8; // 反弹系数 (负号表示方向相反)
+            }
+
+            // 绘制小球
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+
+            // 更新小球位置
+            update() {
+                // 应用重力
+                this.vy += this.gravity;
+                
+                // 更新位置
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // 边界碰撞检测与反弹
+                // 底部边界
+                if (this.y + this.radius > canvas.height) {
+                    this.y = canvas.height - this.radius;
+                    this.vy *= this.bounce;
+                }
+                
+                // 顶部边界
+                if (this.y - this.radius < 0) {
+                    this.y = this.radius;
+                    this.vy *= this.bounce;
+                }
+                
+                // 右侧边界
+                if (this.x + this.radius > canvas.width) {
+                    this.x = canvas.width - this.radius;
+                    this.vx *= this.bounce;
+                }
+                
+                // 左侧边界
+                if (this.x - this.radius < 0) {
+                    this.x = this.radius;
+                    this.vx *= this.bounce;
+                }
+            }
+        }
+
+        // 小球数组
+        const balls = [];
+        const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2'];
+
+        // 创建多个小球
+        for (let i = 0; i < 15; i++) {
+            const radius = Math.random() * 15 + 10; // 随机半径10-25
+            const x = Math.random() * (canvas.width - radius * 2) + radius;
+            const y = Math.random() * (canvas.height / 2); // 上半屏生成
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            balls.push(new Ball(x, y, radius, color));
+        }
+
+        // 动画循环
+        function animate() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 更新和绘制所有小球
+            balls.forEach(ball => {
+                ball.update();
+                ball.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // 开始动画
+        animate();
+    </script>
+</body>
+</html>
